@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morse Code Translator & Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Background particles -->
+<div class="bg-layer" id="bgLayer"></div>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-brand">
+    <span class="brand-dot"></span>
+    <span class="brand-dash"></span>
+    <span class="brand-name">PROTTOY MORSE</span>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-ghost" onclick="scrollTo({top:document.getElementById('reference').offsetTop,behavior:'smooth'})">Reference</button>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+      <span class="theme-icon">☾</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">— SIGNAL PROTOCOL —</div>
+    <h1 class="hero-title">
+      <span class="title-line">Morse Code</span>
+      <span class="title-line accent">Translator</span>
+      <span class="title-line thin">& Generator</span>
+    </h1>
+    <p class="hero-sub">Instantly convert text into Morse code and decode Morse messages with sound and visual signals.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('translator').scrollIntoView({behavior:'smooth'})">
+        <span>Translate Text</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn-outline" onclick="document.getElementById('reference').scrollIntoView({behavior:'smooth'})">Learn Morse</button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="signal-display" id="heroSignal">
+      <div class="signal-label">LIVE SIGNAL</div>
+      <div class="signal-morse">.... . .-.. .-.. ---</div>
+      <div class="signal-text">HELLO</div>
+      <div class="signal-bars">
+        <span></span><span class="long"></span><span></span><span></span><span class="long"></span><span></span><span class="long"></span><span></span><span class="long"></span><span class="long"></span><span class="long"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Translator -->
+<section class="translator-section" id="translator">
+  <div class="section-label">TRANSLATOR MODULE</div>
+  <h2 class="section-title">Real-Time Conversion</h2>
+
+  <div class="translator-grid">
+    <!-- Left: Text Input -->
+    <div class="trans-panel">
+      <div class="panel-header">
+        <span class="panel-tag">INPUT</span>
+        <span class="panel-lang">Plain Text</span>
+        <span class="char-count" id="charCount">0 chars</span>
+      </div>
+      <textarea class="trans-input" id="textInput" placeholder="Type your message here…" oninput="onTextInput()" maxlength="500"></textarea>
+      <div class="panel-footer">
+        <button class="pill-btn active" id="btnToMorse" onclick="convertToMorse()">→ To Morse</button>
+        <button class="pill-btn" id="btnToText" onclick="convertToText()">← To Text</button>
+      </div>
+    </div>
+
+    <!-- Center -->
+    <div class="trans-center">
+      <div class="swap-btn" onclick="swapContent()" title="Swap">⇄</div>
+      <div class="signal-flash" id="signalFlash"></div>
+    </div>
+
+    <!-- Right: Morse Output -->
+    <div class="trans-panel">
+      <div class="panel-header">
+        <span class="panel-tag output-tag">OUTPUT</span>
+        <span class="panel-lang">Morse Code</span>
+        <div class="copy-status" id="copyStatus">Copied!</div>
+      </div>
+      <div class="trans-output" id="morseOutput">
+        <span class="placeholder-text">Morse code will appear here…</span>
+      </div>
+      <div class="panel-footer">
+        <button class="pill-btn" onclick="copyOutput()">⎘ Copy</button>
+        <button class="pill-btn" onclick="clearAll()">✕ Clear</button>
+        <button class="pill-btn" onclick="reverseTranslation()">⇄ Reverse</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sound & Visual Section -->
+<section class="sound-section" id="sound">
+  <div class="sound-grid">
+    <!-- Controls -->
+    <div class="sound-card">
+      <div class="section-label">AUDIO ENGINE</div>
+      <h3>Morse Sound Generator</h3>
+      <div class="play-area">
+        <button class="play-btn" id="playBtn" onclick="togglePlay()">
+          <span class="play-icon" id="playIcon">▶</span>
+          <div class="play-ring"></div>
+        </button>
+        <div class="play-info">
+          <span id="playStatus">Ready to transmit</span>
+          <span id="playProgress"></span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control-row">
+          <label>Speed (WPM)</label>
+          <div class="slider-wrap">
+            <input type="range" class="slider" id="wpmSlider" min="5" max="30" value="15" oninput="updateWPM(this.value)">
+            <span id="wpmVal">15</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Volume</label>
+          <div class="slider-wrap">
+            <input type="range" class="slider" id="volSlider" min="0" max="100" value="70" oninput="updateVol(this.value)">
+            <span id="volVal">70%</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label>Frequency (Hz)</label>
+          <div class="slider-wrap">
+            <input type="range" class="slider" id="freqSlider" min="400" max="900" value="650" oninput="updateFreq(this.value)">
+            <span id="freqVal">650</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Flash -->
+    <div class="sound-card flash-card">
+      <div class="section-label">VISUAL SIGNAL</div>
+      <h3>Light Simulator</h3>
+      <div class="flash-area">
+        <div class="flash-orb" id="flashOrb">
+          <div class="orb-inner"></div>
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
+        </div>
+        <div class="flash-sequence" id="flashSequence"></div>
+      </div>
+      <div class="tap-area">
+        <div class="tap-label">TAP TO INPUT MORSE</div>
+        <button class="tap-btn" id="tapBtn" onmousedown="tapStart()" onmouseup="tapEnd()" ontouchstart="tapStart(event)" ontouchend="tapEnd(event)">HOLD</button>
+        <div class="tap-hint">Short tap = dot · Long press = dash</div>
+        <div class="tap-result" id="tapResult"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reference Table -->
+<section class="reference-section" id="reference">
+  <div class="section-label">CODEBOOK</div>
+  <h2 class="section-title">Morse Code Reference</h2>
+  <p class="section-sub">Click any character to hear and see its signal</p>
+
+  <div class="ref-tabs">
+    <button class="ref-tab active" onclick="showRef('letters', this)">Letters</button>
+    <button class="ref-tab" onclick="showRef('numbers', this)">Numbers</button>
+    <button class="ref-tab" onclick="showRef('punctuation', this)">Punctuation</button>
+  </div>
+
+  <div class="ref-grid" id="refGrid"></div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-morse">.... .- ...- . / ..-. ..- -.</div>
+  <div class="footer-text">Prottoy Morse Code Translator · Built for Mahadi </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
